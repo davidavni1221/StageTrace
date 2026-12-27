@@ -153,7 +153,7 @@ Station 1:N Run 1:N Event/LogLine · Run 1:N Case 1:N CaseAction · Case 1:N Ana
 | Performance | Case queue p95 < 2 s; investigation p95 < 25 s |
 | Freshness / detection | Alert case visible within 10 s of a failure event; stall detected within 70 s |
 | Scale | 3 stations, ~20 runs, up to 20,000 log lines per stage |
-| Security | Demo UI login; token for simulator APIs; only Cases exposed; secrets outside Git; EC2 reaches SQS via IAM Role |
+| Security | Demo UI login (`AUTH_DISABLED=true` opens the UI without a login for a demo; off by default); token for simulator APIs; only Cases exposed; secrets outside Git; EC2 reaches SQS via IAM Role |
 | Availability | Single server, no HA; databases persist on EBS |
 | Observability | Structured logs with `request_id` propagated across services |
 

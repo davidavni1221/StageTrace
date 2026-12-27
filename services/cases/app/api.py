@@ -106,8 +106,9 @@ def logout(response: Response) -> dict:
 
 
 @router.get("/auth/me")
-def me(user: User) -> dict:
-    return {"user": user}
+def me(user: User, request: Request) -> dict:
+    """Who is acting. The UI skips the login page when login_required is false."""
+    return {"user": user, "login_required": not request.app.state.settings.auth_disabled}
 
 
 # --- cases ------------------------------------------------------------------------

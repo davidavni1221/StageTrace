@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.auth import COOKIE, SESSION_SECONDS
+from app.config import Settings
 from app.main import create_app
 
 TICKET = {"requester_team": "DI", "disk_id": "D-1042", "description": "no rear camera"}
@@ -44,7 +45,7 @@ def test_login_sets_a_safe_cookie_and_me_answers(anonymous):
     assert "HttpOnly" in cookie
     assert "SameSite=lax" in cookie
     assert "Secure" not in cookie  # COOKIE_SECURE is off in tests (plain http)
-    assert anonymous.get("/auth/me").json() == {"user": "dana"}
+    assert anonymous.get("/auth/me").json() == {"user": "dana", "login_required": True}
 
 
 @pytest.mark.parametrize(
@@ -121,3 +122,40 @@ def test_missing_settings_refuse_logins(settings_with, clock, telemetry, missing
         assert response.status_code == 503
         assert response.json()["error"]["code"] == "AUTH_NOT_CONFIGURED"
         assert client.get("/cases").status_code == read_status
+
+
+@pytest.fixture
+def open_client(settings_with, clock, telemetry, analyzer):
+    """Open demo mode: AUTH_DISABLED is on and nobody logged in."""
+    app = create_app(
+        settings_with(auth_disabled=True, demo_users="", session_secret=""),
+        clock=clock,
+        telemetry=telemetry.client(),
+        analyzer=analyzer.client(),
+    )
+    with TestClient(app) as client:
+        yield client
+
+
+def test_open_demo_mode_needs_no_login(open_client):
+    assert open_client.get("/auth/me").json() == {"user": "demo", "login_required": False}
+    assert open_client.get("/cases").status_code == 200
+
+
+def test_open_demo_mode_records_the_demo_user(open_client, station):
+    ticket = open_client.post("/cases", json=TICKET).json()
+    assert ticket["actions"][0]["user"] == "demo"
+    # The simulator is still recorded as itself.
+    ticket = open_client.post("/cases", json=TICKET, headers=station).json()
+    assert ticket["actions"][0]["user"] == "simulator"
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [(None, False), ("", False), ("false", False), ("typo", False), ("true", True), ("1", True)],
+)
+def test_only_an_explicit_value_disables_the_login(monkeypatch, value, expected):
+    monkeypatch.delenv("AUTH_DISABLED", raising=False)
+    if value is not None:
+        monkeypatch.setenv("AUTH_DISABLED", value)
+    assert Settings.from_env().auth_disabled is expected

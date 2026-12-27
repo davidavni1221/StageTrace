@@ -79,6 +79,7 @@ nano .env
 | `STATION_TOKEN` | ערך אקראי ארוך: `python3 -c "import secrets; print(secrets.token_hex(32))"` |
 | `SESSION_SECRET` | ערך אקראי ארוך נוסף |
 | `DEMO_USERS` | למשל `dana:<סיסמה>,reviewer:<סיסמה>`. בדיקת העשן מתחברת עם המשתמש הראשון |
+| `AUTH_DISABLED` | לא חובה. `true` מבטל את עמוד הסיסמה וכל מבקר פועל כ־`demo`. להדליק רק לזמן הדגמה, כי כל מי שמגיע לפורט יכול להריץ חקירות בתשלום |
 | `SQS_QUEUE_URL` | מצעד `2` |
 | `AWS_REGION` | `us-east-1` |
 | `RAGFLOW_API_KEY` | מהממשק של `RAGFlow` (`API`) |

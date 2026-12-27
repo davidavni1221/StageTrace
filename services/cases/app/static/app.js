@@ -160,12 +160,19 @@ async function route() {
   const params = new URLSearchParams(query || "");
   const nav = document.getElementById("nav");
 
-  if (parts[0] === "login") {
+  const onLogin = parts[0] === "login";
+  if (onLogin) {
     nav.hidden = true;
-    return renderLogin();
+    renderLogin();
   }
   try {
     const me = await api("GET", "/auth/me");
+    if (onLogin) {
+      // Open demo mode (AUTH_DISABLED) has no login page: an old #/login link goes to the queue.
+      if (!me.login_required) location.replace("#/queue");
+      return;
+    }
+    document.getElementById("logout").hidden = !me.login_required;
     document.getElementById("who").textContent = me.user;
     nav.hidden = false;
     // Mark the current page in the header (a case page belongs to the queue).
