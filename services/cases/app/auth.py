@@ -8,6 +8,7 @@ the cookie: changing one character breaks the signature.
 - The cookie is HttpOnly (JavaScript can't read it) and SameSite=Lax (other sites
   can't make the browser send it with their POST/PATCH requests).
 - Missing settings refuse logins (503): a forgotten setting must not mean "open".
+- AUTH_DISABLED=true is the one explicit way to open the UI: everyone is "demo".
 - POST /cases also accepts the station token, so the simulator can open tickets.
 """
 
@@ -24,6 +25,7 @@ from shared.errors import AppError, UnauthorizedError
 COOKIE = "drivetrace_session"
 SESSION_SECONDS = 12 * 3600
 STATION_USER = "simulator"
+OPEN_DEMO_USER = "demo"  # everyone, while AUTH_DISABLED is on
 
 
 class AuthNotConfiguredError(AppError):
@@ -66,7 +68,9 @@ def now_of(request: Request) -> datetime:
 
 
 def current_user(request: Request) -> str:
-    """FastAPI dependency: the logged-in user, or 401."""
+    """FastAPI dependency: the logged-in user, or 401. In open demo mode: "demo"."""
+    if request.app.state.settings.auth_disabled:
+        return OPEN_DEMO_USER
     secret = request.app.state.settings.session_secret
     if not secret:
         raise AuthNotConfiguredError("SESSION_SECRET is not configured on the server")

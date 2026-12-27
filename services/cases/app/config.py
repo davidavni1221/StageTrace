@@ -25,6 +25,9 @@ class Settings:
     station_token: str = ""
     # Send the cookie only over HTTPS. True on EC2 behind HTTPS.
     cookie_secure: bool = False
+    # Open demo mode: no login page, every visitor acts as the user "demo" (spec §8).
+    # Anyone who can reach the port may then change cases and run paid AI investigations.
+    auth_disabled: bool = False
     simulator_url: str = "http://localhost:8003"
     # The Analyzer (AI investigations, incident memory). In docker-compose: http://analyzer:8000.
     analyzer_url: str = "http://localhost:8002"
@@ -47,6 +50,7 @@ class Settings:
             session_secret=os.getenv("SESSION_SECRET", ""),
             station_token=os.getenv("STATION_TOKEN", ""),
             cookie_secure=os.getenv("COOKIE_SECURE", "").lower() in ("1", "true", "yes"),
+            auth_disabled=os.getenv("AUTH_DISABLED", "").lower() in ("1", "true", "yes"),
             simulator_url=os.getenv("SIMULATOR_URL", cls.simulator_url),
             analyzer_url=os.getenv("ANALYZER_URL", cls.analyzer_url),
             analyzer_timeout_seconds=float(
